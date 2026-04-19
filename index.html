@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>YKS Edebiyat</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+:root {
+  --bg:#0d0d12; --surface:#16161f; --surface2:#1e1e2a; --border:rgba(255,255,255,0.07);
+  --gold:#f0c060; --gold2:#e8a030; --teal:#3ecfb2; --rose:#ff6b8a; --lav:#a78bfa;
+  --text:#f0ede8; --muted:#7a7a8c; --correct:#22c55e; --wrong:#ef4444;
+  --period-accent:#f0c060; --period-glow:rgba(240,192,96,0.15);
+  --glow-right:rgba(34,197,94,0); --glow-left:rgba(239,68,68,0);
+}
+/* Period themes */
+body.theme-divan { --period-accent:#c8a96e; --period-glow:rgba(200,169,110,0.12); }
+body.theme-tanzimat { --period-accent:#6ea8c8; --period-glow:rgba(110,168,200,0.12); }
+body.theme-servet { --period-accent:#a878c8; --period-glow:rgba(168,120,200,0.12); }
+body.theme-milli { --period-accent:#c86e6e; --period-glow:rgba(200,110,110,0.12); }
+body.theme-cumhuriyet { --period-accent:#3ecfb2; --period-glow:rgba(62,207,178,0.12); }
+body.theme-eksik { --period-accent:#ff6b8a; --period-glow:rgba(255,107,138,0.12); }
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:‘DM Sans’,sans-serif;background:var(–bg);color:var(–text);display:flex;flex-direction:column;height:100dvh;transition:background 0.5s;}
+
+/* Edge glow overlay */
+#edgeGlow{position:fixed;inset:0;pointer-events:none;z-index:50;transition:background 0.3s;}
+
+/* ===== SPLASH ===== */
+#splash{position:fixed;inset:0;z-index:9999;background:var(–bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity 0.5s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.splash-icon{font-size:3rem;animation:pop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash-h{font-family:‘Fraunces’,serif;font-size:2.2rem;font-weight:900;color:var(–gold);animation:pop 0.6s 0.1s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash-s{font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(–muted);animation:pop 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash-bar{width:0;height:2px;background:linear-gradient(90deg,var(–gold),var(–teal));margin-top:16px;border-radius:2px;animation:barGrow 1s 0.5s ease forwards;}
+@keyframes pop{from{opacity:0;transform:scale(0.7);}to{opacity:1;transform:scale(1);}}
+@keyframes barGrow{to{width:160px;}}
+
+/* ===== HEADER ===== */
+header{flex-shrink:0;padding:12px 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(–border);background:rgba(13,13,18,0.96);backdrop-filter:blur(12px);transition:border-color 0.4s;}
+.logo{font-family:‘Fraunces’,serif;font-size:1.25rem;font-weight:900;color:var(–period-accent);letter-spacing:-0.5px;transition:color 0.4s;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.sr-badge{font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:12px;background:rgba(62,207,178,0.12);color:var(–teal);border:1px solid rgba(62,207,178,0.2);}
+
+/* ===== NAV ===== */
+nav{flex-shrink:0;display:flex;background:var(–surface);border-bottom:1px solid var(–border);}
+.nav-btn{flex:1;padding:10px 4px;text-align:center;font-size:0.7rem;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(–muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;user-select:none;}
+.nav-btn.active{color:var(–period-accent);border-bottom-color:var(–period-accent);}
+
+/* ===== MAIN ===== */
+main{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.page.active{display:flex;}
+
+/* ===== PERIOD STRIP ===== */
+.period-strip{flex-shrink:0;display:flex;gap:8px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(–border);}
+.period-strip::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;padding:5px 13px;border:1.5px solid var(–border);border-radius:20px;font-size:0.7rem;font-weight:600;color:var(–muted);cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.pill:hover{border-color:var(–period-accent);color:var(–period-accent);}
+.pill.active{background:var(–period-accent);border-color:var(–period-accent);color:var(–bg);}
+
+/* ===== CARD ARENA ===== */
+.card-arena{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px;position:relative;overflow:hidden;}
+
+/* SR queue display */
+.sr-queue{flex-shrink:0;display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px;font-size:0.68rem;color:var(–muted);}
+.sr-q-item{display:flex;align-items:center;gap:3px;}
+.sr-dot{width:7px;height:7px;border-radius:50%;}
+.sr-dot.easy{background:var(–correct);}
+.sr-dot.medium{background:var(–gold);}
+.sr-dot.hard{background:var(–wrong);}
+
+.swipe-hints{display:flex;gap:28px;justify-content:center;margin-bottom:10px;flex-shrink:0;}
+.hint{display:flex;align-items:center;gap:4px;font-size:0.66rem;color:var(–muted);}
+
+/* Stack */
+.stack-wrap{position:relative;width:100%;max-width:380px;height:420px;flex-shrink:0;}
+.shadow-card{position:absolute;inset:0;background:var(–surface2);border:1px solid var(–border);border-radius:20px;pointer-events:none;}
+.shadow-card:nth-child(1){transform:scale(0.94) translateY(12px);opacity:0.5;}
+.shadow-card:nth-child(2){transform:scale(0.88) translateY(22px);opacity:0.3;}
+
+.stamp{position:absolute;top:20px;font-family:‘Fraunces’,serif;font-size:1.2rem;font-weight:900;padding:5px 12px;border-radius:6px;border:3px solid;opacity:0;transition:opacity 0.08s;pointer-events:none;z-index:10;letter-spacing:1px;text-transform:uppercase;}
+.stamp-prev{left:16px;color:var(–lav);border-color:var(–lav);transform:rotate(-12deg);}
+.stamp-next{right:16px;color:var(–teal);border-color:var(–teal);transform:rotate(12deg);}
+
+/* ===== CARD FLIP ===== */
+.card-flip-wrap{position:absolute;inset:0;perspective:1200px;}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(0.4,0,0.2,1);cursor:grab;}
+.card-inner:active{cursor:grabbing;}
+.card-inner.flipped{transform:rotateY(180deg);}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(–border) transparent;padding:22px 20px 18px;}
+.card-front{background:var(–surface);border:1px solid var(–border);}
+.card-back{background:var(–surface2);border:1px solid var(–period-accent);transform:rotateY(180deg);}
+
+/* Flip hint */
+.flip-hint{position:absolute;bottom:10px;right:14px;font-size:0.62rem;color:var(–muted);letter-spacing:0.5px;pointer-events:none;}
+
+/* Card content */
+.card-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;margin-bottom:12px;}
+.card-author{font-family:‘Fraunces’,serif;font-size:1.45rem;font-weight:700;line-height:1.2;margin-bottom:3px;}
+.card-work{font-size:0.95rem;font-weight:500;color:var(–period-accent);margin-bottom:14px;transition:color 0.4s;}
+.card-divider{height:1px;background:var(–border);margin-bottom:12px;}
+.card-label{font-size:0.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(–muted);margin-bottom:5px;}
+.card-summary-text{font-size:0.85rem;line-height:1.65;color:#c8c4be;margin-bottom:12px;}
+.char-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.char-tag{font-size:0.7rem;padding:3px 9px;border-radius:20px;background:rgba(62,207,178,0.1);color:var(–teal);border:1px solid rgba(62,207,178,0.2);}
+.yks-flag{display:inline-flex;align-items:center;gap:4px;font-size:0.62rem;font-weight:700;padding:3px 8px;background:rgba(240,192,96,0.12);color:var(–gold);border:1px solid rgba(240,192,96,0.25);border-radius:20px;margin-bottom:10px;}
+
+/* Back face rich info */
+.back-section{margin-bottom:14px;}
+.back-title{font-family:‘Fraunces’,serif;font-size:1.2rem;font-weight:700;color:var(–period-accent);margin-bottom:2px;}
+.back-author{font-size:0.82rem;color:var(–muted);margin-bottom:10px;}
+.info-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.info-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;}
+.info-label{font-size:0.68rem;color:var(–muted);letter-spacing:1px;text-transform:uppercase;}
+.info-val{font-size:0.82rem;font-weight:600;color:var(–text);}
+.char-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.char-chip{font-size:0.68rem;padding:2px 8px;border-radius:12px;background:rgba(167,139,250,0.12);color:var(–lav);border:1px solid rgba(167,139,250,0.2);}
+
+/* SR difficulty buttons on back */
+.sr-section{margin-top:14px;padding-top:12px;border-top:1px solid var(–border);}
+.sr-label{font-size:0.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(–muted);margin-bottom:8px;}
+.sr-btns{display:flex;gap:8px;}
+.sr-btn{flex:1;padding:8px 4px;border-radius:10px;border:1.5px solid;font-family:‘DM Sans’,sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;}
+.sr-btn.easy{border-color:rgba(34,197,94,0.4);color:var(–correct);background:rgba(34,197,94,0.08);}
+.sr-btn.easy:hover,.sr-btn.easy.sel{background:rgba(34,197,94,0.2);border-color:var(–correct);}
+.sr-btn.medium{border-color:rgba(240,192,96,0.4);color:var(–gold);background:rgba(240,192,96,0.08);}
+.sr-btn.medium:hover,.sr-btn.medium.sel{background:rgba(240,192,96,0.2);border-color:var(–gold);}
+.sr-btn.hard{border-color:rgba(239,68,68,0.4);color:var(–wrong);background:rgba(239,68,68,0.08);}
+.sr-btn.hard:hover,.sr-btn.hard.sel{background:rgba(239,68,68,0.2);border-color:var(–wrong);}
+
+/* Note section */
+.note-section{margin-top:10px;padding-top:10px;border-top:1px solid var(–border);}
+.note-area{width:100%;min-height:52px;background:rgba(255,255,255,0.04);border:1.5px solid var(–border);border-radius:10px;padding:8px 10px;font-family:‘DM Sans’,sans-serif;font-size:0.8rem;color:var(–text);resize:none;outline:none;transition:border 0.2s;}
+.note-area:focus{border-color:var(–period-accent);}
+.note-save{margin-top:5px;padding:5px 12px;background:var(–period-accent);color:var(–bg);border:none;border-radius:8px;font-family:‘DM Sans’,sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.note-saved-badge{display:none;font-size:0.68rem;color:var(–correct);padding:3px 0;}
+
+/* Card counter & nav */
+.card-counter{flex-shrink:0;text-align:center;padding:8px;font-size:0.75rem;font-weight:600;color:var(–muted);}
+.card-counter strong{color:var(–text);}
+.card-nav-btns{flex-shrink:0;display:flex;gap:14px;justify-content:center;padding:8px 16px 12px;}
+.cnb{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(–border);cursor:pointer;transition:all 0.2s;background:var(–surface);}
+.cnb:hover{transform:scale(1.08);}
+.cnb.prev{border-color:var(–lav);color:var(–lav);}
+.cnb.prev:hover{background:rgba(167,139,250,0.15);}
+.cnb.flip-btn{border-color:var(–period-accent);color:var(–period-accent);font-size:1rem;}
+.cnb.flip-btn:hover{background:var(–period-glow);}
+.cnb.next{border-color:var(–teal);color:var(–teal);}
+.cnb.next:hover{background:rgba(62,207,178,0.15);}
+
+/* ===== TEST PAGE ===== */
+.test-wrap{flex:1;overflow-y:auto;padding:14px;}
+.test-setup-card{background:var(–surface);border:1px solid var(–border);border-radius:16px;padding:20px;margin-bottom:14px;}
+.ts-title{font-family:‘Fraunces’,serif;font-size:1rem;font-weight:700;margin-bottom:12px;}
+.ts-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.ts-btn{padding:8px 18px;border:1.5px solid var(–border);border-radius:10px;font-family:‘DM Sans’,sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;background:transparent;color:var(–muted);transition:all 0.2s;}
+.ts-btn:hover{border-color:var(–period-accent);color:var(–period-accent);}
+.ts-btn.active{background:var(–period-accent);border-color:var(–period-accent);color:var(–bg);}
+.start-btn{width:100%;padding:13px;margin-top:14px;background:linear-gradient(135deg,var(–gold2),var(–gold));color:var(–bg);border:none;border-radius:12px;font-family:‘DM Sans’,sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(240,192,96,0.3);}
+
+/* Test header */
+.test-hdr{display:none;flex-shrink:0;padding:12px 14px;gap:10px;align-items:center;background:var(–surface);border-bottom:1px solid var(–border);}
+.test-hdr.show{display:flex;}
+.prog-wrap{flex:1;height:6px;background:var(–surface2);border-radius:3px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(–gold2),var(–gold));border-radius:3px;transition:width 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+.prog-txt{font-size:0.76rem;font-weight:600;color:var(–muted);white-space:nowrap;}
+.live-score{font-size:0.76rem;font-weight:700;color:var(–teal);white-space:nowrap;}
+
+/* Questions */
+.q-card{background:var(–surface);border:1px solid var(–border);border-radius:16px;padding:20px;margin-bottom:12px;animation:qSlide 0.3s ease both;}
+@keyframes qSlide{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.q-num{font-size:0.66rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(–period-accent);margin-bottom:7px;}
+.q-text{font-size:0.93rem;font-weight:500;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1.5px solid var(–border);border-radius:10px;cursor:pointer;font-size:0.86rem;background:var(–surface2);transition:all 0.15s;position:relative;overflow:hidden;}
+.opt:hover:not(.disabled){border-color:var(–period-accent);background:var(–period-glow);}
+.opt-l{width:27px;height:27px;border-radius:50%;border:1.5px solid var(–muted);display:flex;align-items:center;justify-content:center;font-size:0.73rem;font-weight:700;flex-shrink:0;color:var(–muted);transition:all 0.2s;}
+
+/* CORRECT - very prominent */
+.opt.correct{border-color:var(–correct)!important;background:rgba(34,197,94,0.15)!important;animation:correctPop 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+.opt.correct .opt-l{background:var(–correct);border-color:var(–correct);color:#fff;font-size:1rem;}
+.opt.correct .opt-txt{color:var(–correct);font-weight:600;}
+/* WRONG - very prominent */
+.opt.wrong{border-color:var(–wrong)!important;background:rgba(239,68,68,0.15)!important;animation:wrongShake 0.45s ease;}
+.opt.wrong .opt-l{background:var(–wrong);border-color:var(–wrong);color:#fff;font-size:1rem;}
+.opt.wrong .opt-txt{color:var(–wrong);font-weight:600;}
+/* Reveal correct on wrong */
+.opt.reveal-correct{border-color:rgba(34,197,94,0.45)!important;background:rgba(34,197,94,0.07)!important;}
+.opt.reveal-correct .opt-l{border-color:var(–correct);color:var(–correct);}
+.opt.reveal-correct .opt-txt{color:rgba(34,197,94,0.75);}
+.opt.disabled{cursor:default;}
+@keyframes correctPop{0%{transform:scale(1);}40%{transform:scale(1.03);}100%{transform:scale(1);}}
+@keyframes wrongShake{0%,100%{transform:translateX(0);}15%{transform:translateX(-7px);}30%{transform:translateX(7px);}45%{transform:translateX(-4px);}60%{transform:translateX(4px);}75%{transform:translateX(-2px);}}
+
+/* RESULT */
+.result-card{display:none;background:var(–surface);border:1px solid var(–border);border-radius:20px;padding:30px 20px;text-align:center;margin-bottom:14px;}
+.result-card.show{display:block;animation:qSlide 0.4s ease;}
+.result-pct{font-family:‘Fraunces’,serif;font-size:4.5rem;font-weight:900;line-height:1;}
+.result-pct.great{color:var(–correct);}
+.result-pct.mid{color:var(–gold);}
+.result-pct.low{color:var(–wrong);}
+.result-sub{font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;color:var(–muted);margin-bottom:6px;}
+.result-stars{font-size:1.4rem;margin:10px 0;}
+.result-msg{font-size:0.92rem;line-height:1.6;color:#c8c4be;margin-bottom:20px;}
+
+/* Wrong review */
+.eksik-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:rgba(239,68,68,0.1);color:var(–rose);border:1px solid rgba(239,68,68,0.2);margin-bottom:10px;}
+.wrong-review{background:var(–surface2);border:1px solid rgba(239,68,68,0.18);border-radius:12px;padding:12px;margin-bottom:8px;text-align:left;}
+.wr-q{font-size:0.78rem;color:var(–muted);margin-bottom:5px;}
+.wr-your{color:var(–wrong);font-size:0.82rem;font-weight:600;}
+.wr-correct{color:var(–correct);font-size:0.82rem;font-weight:600;}
+
+/* Result actions */
+.result-actions{display:flex;gap:8px;flex-direction:column;}
+.ract{padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:‘DM Sans’,sans-serif;font-size:0.85rem;font-weight:700;transition:all 0.2s;}
+.ract.primary{background:linear-gradient(135deg,var(–gold2),var(–gold));color:var(–bg);}
+.ract.secondary{background:rgba(239,68,68,0.12);color:var(–rose);border:1.5px solid rgba(239,68,68,0.25);}
+.ract.report{background:rgba(167,139,250,0.12);color:var(–lav);border:1.5px solid rgba(167,139,250,0.25);}
+.ract.tertiary{background:var(–surface2);color:var(–text);}
+.ract:hover{transform:translateY(-2px);}
+
+/* REPORT MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:500;align-items:flex-end;justify-content:center;padding:0;}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-sheet{background:var(–surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:85vh;display:flex;flex-direction:column;animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-hdr{padding:18px 20px 12px;border-bottom:1px solid var(–border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-title{font-family:‘Fraunces’,serif;font-size:1.1rem;font-weight:700;color:var(–text);}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(–surface2);border:none;color:var(–muted);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.modal-body{flex:1;overflow-y:auto;padding:16px 20px;}
+.report-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(–border);}
+.report-num{font-family:‘Fraunces’,serif;font-size:1.1rem;font-weight:900;color:var(–wrong);min-width:28px;}
+.report-info{}
+.report-work{font-size:0.85rem;font-weight:600;color:var(–text);}
+.report-author{font-size:0.75rem;color:var(–muted);}
+.report-err{font-size:0.7rem;color:var(–rose);margin-top:2px;}
+.modal-footer{padding:14px 20px;border-top:1px solid var(–border);flex-shrink:0;}
+.copy-btn{width:100%;padding:12px;background:var(–lav);color:var(–bg);border:none;border-radius:12px;font-family:‘DM Sans’,sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.copy-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(167,139,250,0.35);}
+
+/* ===== UTILS ===== */
+.hidden{display:none!important;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(–border);border-radius:2px;}
+</style>
+
+</head>
+<body>
+
+<div id="edgeGlow"></div>
+
+<!-- SPLASH -->
+
+<div id="splash">
+  <div class="splash-icon">📚</div>
+  <div class="splash-h">YKS Edebiyat</div>
+  <div class="splash-s">Spaced Repetition · Flip Cards · AI Test</div>
+  <div class="splash-bar"></div>
+</div>
+
+<!-- HEADER -->
+
+<header>
+  <div class="logo">YKS<span id="logoAccent">Edebiyat</span></div>
+  <div class="header-right">
+    <div class="sr-badge" id="srBadge">SR: Aktif</div>
+  </div>
+</header>
+
+<!-- NAV -->
+
+<nav>
+  <div class="nav-btn active" onclick="showPage('cards')">📖 Kartlar</div>
+  <div class="nav-btn" onclick="showPage('test')">✏️ Test</div>
+</nav>
+
+<main>
+  <!-- ===== CARDS PAGE ===== -->
+  <div id="page-cards" class="page active">
+    <div class="period-strip" id="cardPeriods"></div>
+    <div class="card-arena">
+      <!-- SR queue info -->
+      <div class="sr-queue" id="srQueue">
+        <div class="sr-q-item"><div class="sr-dot easy"></div><span id="srEasy">0 Kolay</span></div>
+        <div class="sr-q-item"><div class="sr-dot medium"></div><span id="srMed">0 Orta</span></div>
+        <div class="sr-q-item"><div class="sr-dot hard"></div><span id="srHard">0 Zor</span></div>
+      </div>
+      <div class="swipe-hints">
+        <div class="hint">← Önceki</div>
+        <div class="hint">Çevir 🔄</div>
+        <div class="hint">Sonraki →</div>
+      </div>
+      <div class="stack-wrap" id="stackWrap">
+        <div class="shadow-card"></div>
+        <div class="shadow-card"></div>
+        <div class="stamp stamp-prev" id="stampPrev">◀ Geri</div>
+        <div class="stamp stamp-next" id="stampNext">İleri ▶</div>
+        <!-- Flip card -->
+        <div class="card-flip-wrap" id="cardFlipWrap">
+          <div class="card-inner" id="cardInner">
+            <div class="card-face card-front" id="cardFront"></div>
+            <div class="card-face card-back" id="cardBack"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-counter" id="cardCounter"></div>
+      <div class="card-nav-btns">
+        <div class="cnb prev" onclick="swipeCard(-1)">←</div>
+        <div class="cnb flip-btn" onclick="flipCard()">↺</div>
+        <div class="cnb next" onclick="swipeCard(1)">→</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TEST PAGE ===== -->
+
+  <div id="page-test" class="page" style="flex-direction:column;">
+    <div class="test-hdr" id="testHdr">
+      <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0"></div></div>
+      <div class="prog-txt" id="progTxt">0/0</div>
+      <div class="live-score" id="liveScore">✓ 0</div>
+    </div>
+    <div class="test-wrap" id="testWrap">
+      <div id="testSetup">
+        <div class="period-strip" id="testPeriods" style="padding:0 0 10px;border:none;"></div>
+        <div class="test-setup-card">
+          <div class="ts-title">Soru Sayısı</div>
+          <div class="ts-btns">
+            <button class="ts-btn active" onclick="setCount(10,this)">10</button>
+            <button class="ts-btn" onclick="setCount(15,this)">15</button>
+            <button class="ts-btn" onclick="setCount(20,this)">20</button>
+          </div>
+          <button class="start-btn" onclick="startTest()">Testi Başlat →</button>
+        </div>
+        <!-- Hard cards shortcut -->
+        <div class="test-setup-card" id="hardCardBox" style="display:none">
+          <div class="ts-title" style="color:var(--wrong)">⚠ Zor Kartlardan Test</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:12px" id="hardCardInfo"></div>
+          <button class="start-btn" style="background:linear-gradient(135deg,#c0392b,var(--wrong))" onclick="startHardTest()">Zor Kartları Test Et →</button>
+        </div>
+      </div>
+      <div id="questionsArea" class="hidden"></div>
+      <div class="result-card hidden" id="resultCard">
+        <div class="result-pct" id="resPct"></div>
+        <div class="result-sub" id="resSub"></div>
+        <div class="result-stars" id="resStars"></div>
+        <div class="result-msg" id="resMsg"></div>
+        <div id="wrongReview" class="hidden" style="text-align:left;margin-bottom:16px">
+          <div class="eksik-badge">⚠ Yanlış Cevaplar</div>
+          <div id="wrongList"></div>
+        </div>
+        <div class="result-actions">
+          <button class="ract primary" onclick="resetTest()">🔄 Tekrar Dene</button>
+          <button class="ract secondary hidden" id="eksikBtn" onclick="startEksikTest()">🎯 Eksik Giderme Testi</button>
+          <button class="ract report hidden" id="reportBtn" onclick="showReport()">📋 Zayıf Noktalarımı Listele</button>
+          <button class="ract tertiary" onclick="showPage('cards')">📖 Kartlara Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- REPORT MODAL -->
+
+<div class="modal-overlay" id="reportModal" onclick="closeReport(event)">
+  <div class="modal-sheet">
+    <div class="modal-hdr">
+      <div class="modal-title">📋 Zayıf Nokta Raporu</div>
+      <button class="modal-close" onclick="closeReport()">✕</button>
+    </div>
+    <div class="modal-body" id="reportBody"></div>
+    <div class="modal-footer">
+      <button class="copy-btn" onclick="copyReport()">📋 Listeyi Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================= DATA =========================
+const PERIODS = ["Divan Edebiyatı","Tanzimat Edebiyatı","Servet-i Fünun","Milli Edebiyat","Cumhuriyet Edebiyatı"];
+const THEMES = ["divan","tanzimat","servet","milli","cumhuriyet"];
+
+const data = {
+"Divan Edebiyatı":[
+{a:"Fuzuli",w:"Leyla ile Mecnun",t:"Mesnevi",yks:true,s:"Mecnun'un Leyla'ya olan platonik ve tasavvufi aşkı. Arap kaynaklı hikâyenin en güçlü Türkçe yorumu. Fuzuli esere derin felsefi anlam katmıştır.",c:["Leyla","Mecnun","İbn Selam","Nevfel"]},
+{a:"Fuzuli",w:"Su Kasidesi",t:"Kaside",yks:true,s:"Hz. Peygamber'e yazılmış en meşhur naat. Her beyitte 'su' redifi kullanılır. Fuzuli'nin en çok bilinen şiiridir.",c:[]},
+{a:"Fuzuli",w:"Hadikatü's-Süeda",t:"Nesir",yks:true,s:"Kerbela olayını anlatan mersiye niteliğindeki eser. Hz. Hüseyin ve ailesinin şahadeti duygusal bir dille aktarılır.",c:["Hz. Hüseyin","Yezid"]},
+{a:"Fuzuli",w:"Şikâyetname",t:"Mektup",yks:true,s:"Bürokratik engelleri ve maaş alamamasını alaycı bir dille anlatan mektup. Nesir dilinin şaheseri kabul edilir.",c:[]},
+{a:"Baki",w:"Kanuni Mersiyesi",t:"Kaside",yks:true,s:"Kanuni Sultan Süleyman'ın ölümü üzerine yazılmış ünlü mersiye. Türk edebiyatının en güçlü ağıt şiirlerinden sayılır.",c:["Kanuni Sultan Süleyman"]},
+{a:"Şeyh Galip",w:"Hüsn ü Aşk",t:"Mesnevi",yks:true,s:"Sembolik ve tasavvufi aşk mesnevisi. Hüsn ile Aşk'ın birbirini bulmak için çıktığı yolculuk. Divan edebiyatının son büyük mesnevisi.",c:["Hüsn","Aşk","Sühan","Gayret"]},
+{a:"Nedim",w:"Divanı",t:"Divan",yks:true,s:"Lale Devri'nin neşe ve eğlence havasını yansıtır. Şarkı türünün en güçlü örneklerini verir. Halk diline yakın, samimi üslup.",c:[]},
+{a:"Nef'î",w:"Siham-ı Kaza",t:"Hiciv",yks:true,s:"Devrin ileri gelenlerini ağır biçimde hicveden kasideler. Nef'î bu eser nedeniyle hayatını kaybetmiştir.",c:[]},
+{a:"Ali Şir Nevai",w:"Muhakemetü'l-Lugateyn",t:"Risale",yks:true,s:"Türkçenin Farsçadan üstün olduğunu kanıtlamak için yazılmış eser. Türk dili savunuculuğunun ilk önemli belgesi.",c:[]},
+{a:"Evliya Çelebi",w:"Seyahatname",t:"Gezi",yks:true,s:"40 yılda gezilen toprakları anlatan devasa seyahat eseri. Döneminin sosyal, kültürel ve coğrafi belgesidir.",c:["Evliya Çelebi"]},
+{a:"Katip Çelebi",w:"Keşfü'z-Zunun",t:"Bibliyografya",yks:true,s:"Binlerce eseri tanıtan büyük ansiklopedik katalog. İslam dünyasının en kapsamlı eser bibliyografyasıdır.",c:[]},
+{a:"Katip Çelebi",w:"Cihannüma",t:"Coğrafya",yks:true,s:"Dönemin coğrafya bilgisini derleyen kapsamlı eser. Batı coğrafya anlayışından yararlanılmıştır.",c:[]},
+{a:"Mercimek Ahmet",w:"Kabusname",t:"Siyasetname",yks:true,s:"Keykavus'tan çevrilen ahlak ve siyaset kitabı. Hükümdara ve devlet adamlarına öğütler verir.",c:[]},
+{a:"Karacaoğlan",w:"Şiirleri",t:"Halk Şiiri",yks:true,s:"Koçaklama ve güzellemeleriyle tanınan 17. yy halk şairi. Doğa, sevgi ve yurt sevgisini sade bir dille işler.",c:[]},
+{a:"Köroğlu",w:"Köroğlu Destanı",t:"Destan",yks:true,s:"Halkın zulme karşı isyanını simgeleyen kahramanlık destanı. Köroğlu zulmeden beylere karşı mücadele eder.",c:["Köroğlu","Ayvaz","Bolu Beyi"]},
+{a:"Yunus Emre",w:"Divan",t:"Divan",yks:true,s:"Tasavvufi halk şiirinin zirvesi. İnsan sevgisi, Tanrı aşkı ve ölüm temaları sade Türkçeyle işlenmiştir.",c:[]},
+{a:"Yunus Emre",w:"Risaletü'n-Nushiyye",t:"Mesnevi",yks:true,s:"Ahlaki ve tasavvufi öğütler içeren mesnevi. Yunus Emre'nin bilinen tek mensur eseridir.",c:[]},
+{a:"Pir Sultan Abdal",w:"Şiirleri",t:"Halk Şiiri",yks:true,s:"Alevi-Bektaşi geleneğinin en önemli şairi. Hızır Paşa'ya karşı direnişiyle ölümsüzleşmiştir.",c:[]},
+{a:"Dede Korkut",w:"Dede Korkut Hikayeleri",t:"Destan",yks:true,s:"12 hikâyeden oluşan Türk destanı. Oğuz Türklerinin yaşam biçimi, töre ve değerlerini yansıtır.",c:["Dede Korkut","Boğaç Han","Bamsi Beyrek"]},
+{a:"Ahmedi",w:"İskendername",t:"Mesnevi",yks:true,s:"İskender'in hayatını konu alan büyük mesnevi. Osmanlı edebiyatında bu türün ilk önemli örneğidir.",c:["İskender"]},
+{a:"Şeyhi",w:"Harname",t:"Mesnevi",yks:true,s:"Eşeğin öküzlere özenip başına gelenleri anlatan hicivli mesnevi. Sosyal hicvin ilk önemli örneği sayılır.",c:[]},
+{a:"Süleyman Çelebi",w:"Mevlid",t:"Mesnevi",yks:true,s:"Hz. Peygamber'in doğumunu anlatan Türk mevlidi. Yüzyıllarca okunmuş en sevilen dini Türk şiiridir.",c:[]},
+{a:"Bağdatlı Ruhi",w:"Terkib-i Bend",t:"Şiir",yks:true,s:"Dünyanın geçiciliğini ve insanın çaresizliğini işleyen felsefi şiir. Ziya Paşa'nın benzer eserini etkilemiştir.",c:[]},
+{a:"Nabi",w:"Hayrabad",t:"Mesnevi",yks:true,s:"Didaktik mesnevi. Ahlaki öğütler ve toplumsal eleştiri içerir. Hikemî şiirin önde gelen örneği.",c:[]},
+{a:"Nabi",w:"Hayırname",t:"Nasihatname",yks:true,s:"Oğluna öğütler verdiği didaktik eser. Osmanlı ahlak edebiyatının önemli örneklerinden biri.",c:[]},
+{a:"Nef'î",w:"Kasideleri",t:"Kaside",yks:true,s:"Türk kasideciliğinin zirvesi sayılır. Övgü kasideleriyle dönemin en güçlü şairi olarak tanınır.",c:[]},
+{a:"Taşlıcalı Yahya",w:"Yusuf u Züleyha",t:"Mesnevi",yks:false,s:"Hz. Yusuf ile Züleyha'nın hikâyesini anlatan mesnevi.",c:["Yusuf","Züleyha"]},
+{a:"Enderunlu Vasıf",w:"Divanı",t:"Divan",yks:false,s:"18-19. yy divan şairi. Divan geleneğini sürdürürken halk diline de yaklaşmıştır.",c:[]},
+{a:"Nev'izade Atai",w:"Hamse",t:"Mesnevi",yks:false,s:"Beş mesneviden oluşan hamse. 17. yy Osmanlı şiirinin önemli temsilcisi.",c:[]},
+{a:"Zati",w:"Divanı",t:"Divan",yks:false,s:"16. yy'ın üretken divan şairi. Şiir tekniği açısından döneminin en önemli ustalarından.",c:[]},
+],
+"Tanzimat Edebiyatı":[
+{a:"Şinasi",w:"Şair Evlenmesi",t:"Tiyatro",yks:true,s:"Türk edebiyatının ilk yerli tiyatro eseri. Görücü usulü evliliği eleştirir. Komedi türündedir.",c:["Müştak Bey","Kumru","Sakine Hanım","Ziba Dudu"]},
+{a:"Şinasi",w:"Tercüme-i Manzume",t:"Şiir",yks:true,s:"Fransız şairlerinden yapılan ilk manzum çeviriler. Türk şiirinde Batı etkisini başlatan çalışma.",c:[]},
+{a:"Namık Kemal",w:"İntibah",t:"Roman",yks:true,s:"İlk edebi roman sayılır. Ali Bey'in kötü kadın Mahpeyker'e aldanması ve sonuçları anlatılır.",c:["Ali Bey","Mahpeyker","Dilaşub","Fitnat Hanım"]},
+{a:"Namık Kemal",w:"Vatan Yahut Silistre",t:"Tiyatro",yks:true,s:"Vatan sevgisini ve özgürlük duygusunu işleyen tiyatro. Oynanması büyük halk gösterisine dönüşmüştür.",c:["İslam Bey","Zekiye","Sıtkı Bey"]},
+{a:"Namık Kemal",w:"Cezmi",t:"Roman",yks:true,s:"Tarihi roman. Safevi-Osmanlı savaşları döneminde Cezmi'nin maceralarını anlatır.",c:["Cezmi","Adil Giray"]},
+{a:"Namık Kemal",w:"Hürriyet Kasidesi",t:"Kaside",yks:true,s:"Özgürlük ve vatan sevgisini işleyen en meşhur şiiri. Türk şiirinde özgürlük temasının sembolü.",c:[]},
+{a:"Ziya Paşa",w:"Terkib-i Bend ve Terci-i Bend",t:"Şiir",yks:true,s:"Kaderin adaletsizliği ve dünyanın geçiciliğini sorgulayan felsefi şiirler.",c:[]},
+{a:"Ziya Paşa",w:"Zafername",t:"Hiciv",yks:true,s:"Dönemin sadrazamı Âli Paşa'yı hicveden eser. Türk hiciv edebiyatının önemli örneklerinden.",c:[]},
+{a:"Recaizade Ekrem",w:"Araba Sevdası",t:"Roman",yks:true,s:"Bihruz Bey'in alafranga taklitçiliğini hicveden roman. Yanlış Batılılaşma eleştirisinin zirvesi.",c:["Bihruz Bey","Periveş"]},
+{a:"Recaizade Ekrem",w:"Talim-i Edebiyat",t:"Edebiyat Teorisi",yks:true,s:"Türk edebiyatının ilk sistematik edebiyat bilgisi kitabı. Yeni edebiyat anlayışının teorik temeli.",c:[]},
+{a:"Recaizade Ekrem",w:"Zemzeme",t:"Şiir",yks:true,s:"Bireysel acıları ve hayat felsefesini işleyen üç bölümlük şiir kitabı. Servet-i Fünun kuşağını etkilemiştir.",c:[]},
+{a:"Ahmet Mithat Efendi",w:"Felatun Bey ile Rakım Efendi",t:"Roman",yks:true,s:"Alafranga Felatun ile çalışkan Rakım'ı karşılaştıran didaktik roman. Doğru Batılılaşmanın modeli.",c:["Felatun Bey","Rakım Efendi","Canan"]},
+{a:"Ahmet Mithat Efendi",w:"Letaif-i Rivayat",t:"Hikâye",yks:true,s:"Türk edebiyatındaki ilk öykü denemelerinden biri. 25 hikâyeden oluşan geniş koleksiyon.",c:[]},
+{a:"Samipaşazade Sezai",w:"Sergüzeşt",t:"Roman",yks:true,s:"Kölelik ve esareti eleştiren realist roman. Esir Dilber'in trajik hayatı anlatılır.",c:["Dilber","Asaf Paşa"]},
+{a:"Samipaşazade Sezai",w:"Küçük Şeyler",t:"Hikâye",yks:true,s:"Türk edebiyatında modern hikâyeciliğin öncüsü sayılan eser. Gerçekçi gözlem ön plandadır.",c:[]},
+{a:"Nabizade Nazım",w:"Karabibik",t:"Roman",yks:true,s:"Türk edebiyatının ilk köy romanı. Köylü yaşamı realist yaklaşımla anlatılır.",c:["Karabibik"]},
+{a:"Nabizade Nazım",w:"Zehra",t:"Roman",yks:true,s:"Kıskançlık temasını işleyen psikolojik roman. Türk edebiyatında psikolojik romanın ilk örneği.",c:["Zehra"]},
+{a:"Şemsettin Sami",w:"Taaşşuk-ı Talat ve Fitnat",t:"Roman",yks:true,s:"Türk edebiyatının ilk romanı kabul edilir. Zorla evlendirme nedeniyle yaşanan trajedi anlatılır.",c:["Talat","Fitnat"]},
+{a:"Şemsettin Sami",w:"Kamus-ı Türkî",t:"Sözlük",yks:true,s:"Türkçenin ilk kapsamlı sözlüğü. Türk dil bilincinin gelişmesine önemli katkı sağlamıştır.",c:[]},
+{a:"Muallim Naci",w:"Ateşpare",t:"Şiir",yks:true,s:"Divan geleneğini sürdüren şiir kitabı. Recaizade ile tartışma Eski-Yeni çatışmasını başlattı.",c:[]},
+{a:"Abdülhak Hamit Tarhan",w:"Makber",t:"Şiir",yks:true,s:"Eşi Fatma Hanım'ın ölümü üzerine yazılmış şiir kitabı. Ölüm, inanç ve varlık sorgulanır.",c:[]},
+{a:"Abdülhak Hamit Tarhan",w:"Sahra",t:"Şiir",yks:true,s:"Türk şiirinde doğayı konu alan ilk modern şiir kitabı. Şiirde konu alanını genişletmiştir.",c:[]},
+{a:"Abdülhak Hamit Tarhan",w:"Finten",t:"Tiyatro",yks:false,s:"İngiliz toplumunu ele alan tiyatro. Okunmak için yazılmış eser.",c:["Finten"]},
+{a:"Direktör Ali Bey",w:"Kokona Yatıyor",t:"Tiyatro",yks:false,s:"Batı taklitçiliğini güldürü yoluyla ele alan tiyatro eseri.",c:[]},
+{a:"Ahmet Vefik Paşa",w:"Zor Nikah",t:"Tiyatro",yks:false,s:"Molière'den uyarlanan komedi. Türk tiyatrosunda Batı etkisinin önemli örneklerinden.",c:[]},
+{a:"Ziya Paşa",w:"Harabat",t:"Antoloji",yks:true,s:"Divan şiirinin seçme örneklerini içeren büyük antoloji. Namık Kemal'in eleştirilerine konu olmuştur.",c:[]},
+{a:"Şinasi",w:"Durub-ı Emsal-i Osmaniyye",t:"Atasözleri",yks:true,s:"Türk atasözlerini derlediği önemli eser. Türk halk dilini edebiyata taşıma çabasının ürünü.",c:[]},
+{a:"Ahmet Mithat Efendi",w:"Hüseyin Fellah",t:"Roman",yks:false,s:"Mısır'da geçen macera romanı. Ahmet Mithat'ın popüler yazarlık anlayışını yansıtır.",c:["Hüseyin Fellah"]},
+{a:"Recaizade Ekrem",w:"Vuslat",t:"Tiyatro",yks:false,s:"Romantik temalar içeren tiyatro eseri.",c:[]},
+{a:"Namık Kemal",w:"Hamiyet",t:"Tiyatro",yks:false,s:"Vatan ve özgürlük temalarını işleyen tiyatro eseri.",c:[]},
+],
+"Servet-i Fünun":[
+{a:"Tevfik Fikret",w:"Rübab-ı Şikeste",t:"Şiir",yks:true,s:"Kırık saz anlamına gelir. Servet-i Fünun'un en önemli şiir kitabı. Karamser ve melankolik tema hâkimdir.",c:[]},
+{a:"Tevfik Fikret",w:"Sis",t:"Şiir",yks:true,s:"İstanbul'u siyasi baskı ve yozlaşma simgesi olarak ele alan meşhur şiir. Şehre yönelik büyük bir isyan.",c:[]},
+{a:"Tevfik Fikret",w:"Haluk'un Defteri",t:"Şiir",yks:true,s:"Oğlu Haluk için yazılmış iyimser şiirler. İnsanlık ve gelecek umudunu işler.",c:["Haluk"]},
+{a:"Tevfik Fikret",w:"Şermin",t:"Şiir",yks:true,s:"Çocuklar için yazılmış sade dilli şiirler. Tevfik Fikret'in dil sadeleşmesine katkısını yansıtır.",c:[]},
+{a:"Tevfik Fikret",w:"Tarih-i Kadim",t:"Şiir",yks:true,s:"Dini ve tarihsel yapıları eleştiren uzun şiir. Fikret'in en cesur ve tartışmalı eseri.",c:[]},
+{a:"Tevfik Fikret",w:"Yağmur",t:"Şiir",yks:true,s:"Yağmuru empresyonist imgelerle işleyen meşhur şiir. Serbest müstezat biçiminin önemli örneği.",c:[]},
+{a:"Halit Ziya Uşaklıgil",w:"Aşk-ı Memnu",t:"Roman",yks:true,s:"Türk edebiyatının en önemli realist romanlarından. Bihter'in üvey oğlu Behlül'e duyduğu yasak aşkı anlatır.",c:["Bihter","Adnan Bey","Behlül","Nihal","Firdevs Hanım"]},
+{a:"Halit Ziya Uşaklıgil",w:"Mai ve Siyah",t:"Roman",yks:true,s:"Ahmet Cemil'in hayal ile gerçek arasındaki çatışmasını anlatan roman. Hayal kırıklığı ve yenilgi teması.",c:["Ahmet Cemil","Hüseyin Nazmi","Lamia"]},
+{a:"Halit Ziya Uşaklıgil",w:"Kırık Hayatlar",t:"Roman",yks:true,s:"Toplumsal çöküş ve sönmüş hayatları anlatan roman. Gerçekçi bir Osmanlı aile portresi çizer.",c:["Ömer Behiç"]},
+{a:"Mehmet Rauf",w:"Eylül",t:"Roman",yks:true,s:"Türk edebiyatının ilk psikolojik aşk romanı. Suad ile Necip arasındaki yasak aşkı konu alır.",c:["Suad","Süreyya","Necip"]},
+{a:"Cenap Şehabettin",w:"Elhan-ı Şita",t:"Şiir",yks:true,s:"Kış seslerini müzikal ve empresyonist imgelerle işleyen meşhur şiir. Servet-i Fünun'un en güzel lirik parçası.",c:[]},
+{a:"Cenap Şehabettin",w:"Hac Yolunda",t:"Gezi",yks:true,s:"Hac yolculuğunu anlatan seyahat yazıları. Türk gezi yazarlığının önemli örneklerinden.",c:[]},
+{a:"Hüseyin Cahit Yalçın",w:"Hayal İçinde",t:"Roman",yks:true,s:"Servet-i Fünun roman anlayışını yansıtır. İdealist gençlerin hayal kırıklıklarını anlatır.",c:[]},
+{a:"Hüseyin Cahit Yalçın",w:"Edebiyat ve Hukuk",t:"Makale",yks:true,s:"Servet-i Fünun dergisinin kapatılmasına neden olan makale. Fransız Devrimi ideallerini savunur.",c:[]},
+{a:"Süleyman Nazif",w:"Çal Çoban Çal",t:"Şiir",yks:true,s:"Vatan ve halk şiiri sentezini deneyen meşhur şiir. Milli duyguları sade bir dille işler.",c:[]},
+{a:"Tevfik Fikret",w:"Hasta Çocuk",t:"Şiir",yks:true,s:"Hasta bir çocuğu anlatan dokunaklı şiir. Annelerin acısını ve çocuk sevgisini işler.",c:[]},
+{a:"Tevfik Fikret",w:"Doksan Beşe Doğru",t:"Şiir",yks:true,s:"1895 yılına seslenen şiir. Fikret'in genç kuşağa umut verme çabasını yansıtır.",c:[]},
+{a:"Halit Ziya Uşaklıgil",w:"Nemide",t:"Roman",yks:false,s:"Halit Ziya'nın ilk dönem romanı. Romantik aşk teması işlenir.",c:["Nemide"]},
+{a:"Cenap Şehabettin",w:"Tamat",t:"Şiir",yks:false,s:"Cenap Şehabettin'in şiir kitabı. Saf güzellik ve doğa izlenimleri işlenir.",c:[]},
+{a:"Faik Ali Ozansoy",w:"Şiirler",t:"Şiir",yks:false,s:"Servet-i Fünun anlayışıyla yazılmış şiirler. Melankoli ve bireysel acı öne çıkar.",c:[]},
+{a:"Ahmet Hikmet Müftüoğlu",w:"Gönül Hanım",t:"Roman",yks:false,s:"Türkçülük akımının etkisindeki roman.",c:["Gönül Hanım"]},
+{a:"Mehmet Rauf",w:"Karanfil ve Yasemin",t:"Hikâye",yks:false,s:"Mehmet Rauf'un kısa hikâyeleri. Aşk ve kadın psikolojisi ön plandadır.",c:[]},
+{a:"Hüseyin Siret Özsever",w:"Şiirler",t:"Şiir",yks:false,s:"Servet-i Fünun anlayışıyla yazılmış lirik şiirler.",c:[]},
+{a:"Ali Ekrem Bolayır",w:"Şiirler",t:"Şiir",yks:false,s:"Namık Kemal'in oğlu. Servet-i Fünun döneminde şiirler yazdı.",c:[]},
+{a:"Tevfik Fikret",w:"Promete",t:"Şiir",yks:false,s:"Prometheus mitolojisinden esinlenen felsefi şiir.",c:[]},
+{a:"Mehmet Rauf",w:"Define",t:"Roman",yks:false,s:"Macera ve gizem unsurlarını barındıran roman.",c:[]},
+{a:"Cenap Şehabettin",w:"Körebe",t:"Tiyatro",yks:false,s:"Servet-i Fünun dönemi tiyatro denemesi.",c:[]},
+{a:"Halit Ziya Uşaklıgil",w:"Bir Ölünün Defteri",t:"Hikâye",yks:false,s:"Ölmekte olan birinin günlükleri üzerine kurulu kısa hikâye.",c:[]},
+{a:"Süleyman Nazif",w:"Firak-ı Irak",t:"Şiir",yks:false,s:"Irak'a duyulan özlemi anlatan vatan şiiri.",c:[]},
+{a:"Halit Ziya Uşaklıgil",w:"Hikâye",t:"Hikâye",yks:false,s:"Halit Ziya'nın kısa hikâye kitabı. Şehir hayatı gözlemlerini içerir.",c:[]},
+],
+"Milli Edebiyat":[
+{a:"Ömer Seyfettin",w:"Yüksek Ökçeler",t:"Hikâye",yks:true,s:"Alafranga taklitçiliği eleştiren hikâye. Zeynep'in yüksek topuklu ayakkabı alması etrafında gelişen olaylar.",c:["Zeynep"]},
+{a:"Ömer Seyfettin",w:"Forsa",t:"Hikâye",yks:true,s:"Türk kimliği ve vatanseverlik temalı dokunaklı hikâye. Türk kürekçinin acıklı kaderi anlatılır.",c:["Türk Forsa"]},
+{a:"Ömer Seyfettin",w:"Primo Türk Çocuğu",t:"Hikâye",yks:true,s:"Yabancı okullarda okuyan Türk çocuklarının kimlik bunalımını anlatan milliyetçi hikâye.",c:["Primo"]},
+{a:"Ömer Seyfettin",w:"Bomba",t:"Hikâye",yks:true,s:"Balkan Savaşları döneminde geçen savaş hikâyesi. Milliyetçi duyguları yoğun biçimde işler.",c:[]},
+{a:"Ömer Seyfettin",w:"Kaşağı",t:"Hikâye",yks:true,s:"Çocukluk anılarından yola çıkarak vicdan ve suçluluk duygusunu işleyen hikâye.",c:[]},
+{a:"Ömer Seyfettin",w:"Beyaz Lale",t:"Hikâye",yks:false,s:"Türk tarihinden kesitler sunan hikâye.",c:[]},
+{a:"Ömer Seyfettin",w:"Ashab-ı Kehfimiz",t:"Hikâye",yks:false,s:"Dini motiflerden yola çıkan fantastik hikâye.",c:[]},
+{a:"Ziya Gökalp",w:"Türkçülüğün Esasları",t:"Deneme",yks:true,s:"Türk milliyetçiliğinin teorik çerçevesini çizen temel eser. Millet, kültür, medeniyet kavramları işlenir.",c:[]},
+{a:"Ziya Gökalp",w:"Kızılelma",t:"Şiir",yks:true,s:"Türkçülük ideallerini şiirle dile getiren kitap. Turan ülküsü işlenir.",c:[]},
+{a:"Ziya Gökalp",w:"Altın Işık",t:"Şiir",yks:true,s:"Halk masallarından esinlenen milli şiirler. Sade bir Türkçe kullanılmıştır.",c:[]},
+{a:"Halide Edib Adıvar",w:"Ateşten Gömlek",t:"Roman",yks:true,s:"Kurtuluş Savaşı'nı anlatan ilk önemli romanlardan biri. Peyami ve Ayşe'nin savaş ortamındaki hikâyesi.",c:["Ayşe","Peyami","İhsan"]},
+{a:"Halide Edib Adıvar",w:"Sinekli Bakkal",t:"Roman",yks:true,s:"İstanbul'un Sinekli Bakkal semtini anlatan roman. Rabia'nın güçlü karakteri öne çıkar.",c:["Rabia","Tevfik","Selim Paşa"]},
+{a:"Halide Edib Adıvar",w:"Vurun Kahpeye",t:"Roman",yks:true,s:"Kurtuluş Savaşı döneminde Aliye öğretmenin mücadelesini anlatan roman.",c:["Aliye","İmam Hafız Efendi"]},
+{a:"Halide Edib Adıvar",w:"Handan",t:"Roman",yks:true,s:"Türk kadın kimliğini ve özgürlük arayışını mektup tekniğiyle anlatan roman.",c:["Handan","Refik Cemal"]},
+{a:"Yakup Kadri Karaosmanoğlu",w:"Kiralık Konak",t:"Roman",yks:true,s:"Üç neslin çatışmasını anlatan roman. Osmanlı aydınının çöküşü ve Batılılaşma çelişkisi.",c:["Naim Efendi","Seniha","Servet Bey","Faik"]},
+{a:"Yakup Kadri Karaosmanoğlu",w:"Yaban",t:"Roman",yks:true,s:"Aydın-halk kopukluğu ve köy gerçeğini anlatan roman. Ahmet Celal'in Anadolu köyündeki yaşantısı.",c:["Ahmet Celal","Mehmet Ali","Emine"]},
+{a:"Yakup Kadri Karaosmanoğlu",w:"Nur Baba",t:"Roman",yks:true,s:"Bektaşi tekkelerindeki yozlaşmayı anlatan roman. Dini kurumlara cesur bir eleştiri.",c:["Nur Baba","Nihal"]},
+{a:"Reşat Nuri Güntekin",w:"Çalıkuşu",t:"Roman",yks:true,s:"Feride'nin İstanbul'dan Anadolu'ya yolculuğunu ve öğretmenlik serüvenini anlatan roman.",c:["Feride (Çalıkuşu)","Kâmran","Doktor"]},
+{a:"Reşat Nuri Güntekin",w:"Yeşil Gece",t:"Roman",yks:true,s:"Cumhuriyet öncesi din eğitimini ve gericilikle mücadeleyi anlatan roman.",c:["Şahin Efendi"]},
+{a:"Reşat Nuri Güntekin",w:"Acımak",t:"Roman",yks:false,s:"Baba-kız ilişkisini ve vicdan azabını işleyen psikolojik roman.",c:[]},
+{a:"Mehmet Akif Ersoy",w:"Safahat",t:"Şiir",yks:true,s:"7 bölümlük şiir külliyatı. Toplumsal sorunlar, din ve vatan sevgisi işlenir.",c:[]},
+{a:"Mehmet Akif Ersoy",w:"İstiklal Marşı",t:"Şiir",yks:true,s:"Türkiye Cumhuriyeti'nin millî marşı. 1921'de TBMM tarafından kabul edilmiştir.",c:[]},
+{a:"Fuat Köprülü",w:"Türk Edebiyatında İlk Mutasavvıflar",t:"Eleştiri",yks:true,s:"Yunus Emre ve Ahmed Yesevi'yi inceleyen akademik eser. Türk edebiyat tarihçiliğinin temel taşı.",c:[]},
+{a:"Refik Halit Karay",w:"Memleket Hikâyeleri",t:"Hikâye",yks:true,s:"Anadolu insanını ve Anadolu gerçeğini anlatan hikâye kitabı. Sürgün döneminde yazılmıştır.",c:[]},
+{a:"Halide Edib Adıvar",w:"Tatarcık",t:"Roman",yks:false,s:"Cumhuriyet idealleri ve köy meselelerini işleyen roman.",c:["Tatarcık"]},
+{a:"Ziya Gökalp",w:"Türk Töresi",t:"Deneme",yks:false,s:"Türk ahlakı ve töre anlayışını işleyen sosyolojik-felsefi eser.",c:[]},
+{a:"Ömer Seyfettin",w:"Perili Köşk",t:"Hikâye",yks:false,s:"Korku ve gerilim unsurları taşıyan hikâye.",c:[]},
+{a:"Ali Canip Yöntem",w:"Şiirler",t:"Şiir",yks:false,s:"Milli Edebiyat döneminin önemli şairi. Milliyetçi temaları sade Türkçeyle işler.",c:[]},
+{a:"Refik Halit Karay",w:"İstanbul'un İçyüzü",t:"Roman",yks:false,s:"Mütareke döneminin İstanbul'unu anlatan roman.",c:[]},
+{a:"Yakup Kadri Karaosmanoğlu",w:"Hüküm Gecesi",t:"Roman",yks:false,s:"Meşrutiyet dönemi siyasi yaşamını anlatan roman.",c:["Ahmet Kerim"]},
+],
+"Cumhuriyet Edebiyatı":[
+{a:"Nazım Hikmet",w:"Memleketimden İnsan Manzaraları",t:"Şiir",yks:true,s:"Türk insanının kesitlerini tren yolculuğu imgesiyle anlatan destansı şiir. 20. yy'ın en kapsamlı Türk şiiri.",c:["Halil","Zeliha"]},
+{a:"Nazım Hikmet",w:"Kuvayı Milliye Destanı",t:"Şiir",yks:true,s:"Kurtuluş Savaşı'nı halkın gözünden destansı bir dille anlatan uzun şiir.",c:[]},
+{a:"Nazım Hikmet",w:"835 Satır",t:"Şiir",yks:true,s:"Nazım Hikmet'in ilk şiir kitabı. Serbest nazımla yazılmış sosyal içerikli şiirler.",c:[]},
+{a:"Ahmet Hamdi Tanpınar",w:"Huzur",t:"Roman",yks:true,s:"İstanbul'u ve Türk aydınının Doğu-Batı çatışmasını anlatan roman. Mümtaz ile Nuran'ın aşkı temel eksen.",c:["Mümtaz","Nuran","Suat","İhsan"]},
+{a:"Ahmet Hamdi Tanpınar",w:"Saatleri Ayarlama Enstitüsü",t:"Roman",yks:true,s:"Bürokratik saçmalığı ve toplumsal yozlaşmayı ironik ve alegorik bir dille eleştiren roman.",c:["Hayri İrdal","Dr. Ramiz","Aristidi Efendi"]},
+{a:"Ahmet Hamdi Tanpınar",w:"Beş Şehir",t:"Deneme",yks:true,s:"Ankara, Erzurum, Konya, Bursa ve İstanbul'u kültür ve tarih perspektifinden inceleyen deneme.",c:[]},
+{a:"Orhan Kemal",w:"Bereketli Topraklar Üzerinde",t:"Roman",yks:true,s:"Köyden kente göç ve işçi sınıfının yaşamını anlatan sosyal gerçekçi roman.",c:["Iraz","Hasan","Cemile"]},
+{a:"Orhan Kemal",w:"Murtaza",t:"Roman",yks:true,s:"Görevini din gibi benimseyen gece bekçisi Murtaza'nın trajikomik hikâyesi.",c:["Murtaza"]},
+{a:"Yaşar Kemal",w:"İnce Memed",t:"Roman",yks:true,s:"Çukurova'da ağalık sistemine karşı savaşan Memed'in hikâyesi. Destan-roman türünün zirvesi.",c:["İnce Memed","Hatçe","Abdi Ağa","Ali Safa Bey"]},
+{a:"Kemal Tahir",w:"Devlet Ana",t:"Roman",yks:true,s:"Osmanlı Devleti'nin kuruluşunu anlatan tarihi roman. Bacı Ana'nın güçlü kadın karakteri öne çıkar.",c:["Bacı Ana","Aykut Alp","Osman Gazi"]},
+{a:"Kemal Tahir",w:"Yorgun Savaşçı",t:"Roman",yks:true,s:"Kurtuluş Savaşı'nın iç yüzünü anlatan roman. Savaşın insan üzerindeki yorgunluğu işlenir.",c:[]},
+{a:"Fakir Baykurt",w:"Yılanların Öcü",t:"Roman",yks:true,s:"Köyde enstitü mezunu ile geleneksel yapı arasındaki çatışmayı anlatan sosyal roman.",c:["Iraz","Haceli","Koca Osman"]},
+{a:"Sabahattin Ali",w:"Kuyucaklı Yusuf",t:"Roman",yks:true,s:"Yusuf'un yetimlikten başlayan ve toplumun adaletsizliğiyle yüzleştiği trajik hayatı.",c:["Yusuf","Şahinde","Müdür Efendi"]},
+{a:"Sabahattin Ali",w:"İçimizdeki Şeytan",t:"Roman",yks:true,s:"Ömer'in iç dünyasındaki karanlık yüzle hesaplaşmasını anlatan psikolojik roman.",c:["Ömer","Macide","Bedri"]},
+{a:"Sabahattin Ali",w:"Kürk Mantolu Madonna",t:"Roman",yks:true,s:"Maria Puder'e duyulan aşkı anlatan roman. Türk romanının en çok okunan eserlerinden biri.",c:["Raif Efendi","Maria Puder"]},
+{a:"Peyami Safa",w:"Dokuzuncu Hariciye Koğuşu",t:"Roman",yks:true,s:"Otobiyografik öğeler taşıyan roman. Hasta çocuğun hastane koğuşundaki iç dünyası anlatılır.",c:["Nüzhet","Nino"]},
+{a:"Peyami Safa",w:"Fatih-Harbiye",t:"Roman",yks:true,s:"Doğu-Batı çatışmasını sembolik mahalleler üzerinden anlatan roman. Neriman iki dünya arasında sıkışır.",c:["Neriman","Şinasi","Macit"]},
+{a:"Tarık Buğra",w:"Küçük Ağa",t:"Roman",yks:true,s:"Kurtuluş Savaşı döneminde Anadolu'daki inanç-vatan çatışmasını anlatan roman.",c:["Küçük Ağa","Sarı Yüzbaşı"]},
+{a:"Cahit Sıtkı Tarancı",w:"Otuz Beş Yaş",t:"Şiir",yks:true,s:"Ölüm korkusu ve zamanın geçişini işleyen şiir. 'Yaş otuz beş, yolun yarısı eder' mısrasıyla başlar.",c:[]},
+{a:"Orhan Veli Kanık",w:"Garip",t:"Şiir",yks:true,s:"Melih Cevdet ve Oktay Rifat ile hazırlanan manifesto. Şiirde ölçü ve uyağı reddeder.",c:[]},
+{a:"Orhan Veli Kanık",w:"Destan Gibi",t:"Şiir",yks:true,s:"Orhan Veli'nin Garip sonrası şiirleri. Toplumsal temalar öne çıkar.",c:[]},
+{a:"Cevat Şakir Kabaağaçlı",w:"Mavi Anadolu",t:"Deneme",yks:true,s:"Anadolu uygarlıklarını ve kültürünü inceleyen deneme. Halikarnas Balıkçısı imzasıyla yazılmıştır.",c:[]},
+{a:"Necip Fazıl Kısakürek",w:"Çile",t:"Şiir",yks:true,s:"Necip Fazıl'ın dini ve felsefi şiirlerini içeren külliyat. Varoluş ve iman teması.",c:[]},
+{a:"Sait Faik Abasıyanık",w:"Semaver",t:"Hikâye",yks:true,s:"İstanbul'un kenar mahalle insanlarını anlatan ilk hikâye kitabı. Empatik bakış açısı öne çıkar.",c:[]},
+{a:"Orhan Pamuk",w:"Kar",t:"Roman",yks:true,s:"Kars'ta geçen siyasi, felsefi roman. Kimlik, inanç ve Doğu-Batı çatışması işlenir.",c:["Ka","İpek","Lacivert"]},
+{a:"Cemal Süreya",w:"Üvercinka",t:"Şiir",yks:true,s:"İkinci Yeni akımının önemli şiir kitabı. Erotik ve toplumsal imgeleri birbiriyle harmanlayan özgün dil.",c:[]},
+{a:"Attila İlhan",w:"Ben Sana Mecburum",t:"Şiir",yks:false,s:"Romantik ve toplumsal şiirler. Attila İlhan'ın en sevilen şiir kitabı.",c:[]},
+{a:"Melih Cevdet Anday",w:"Göçebe Denizin Üstünde",t:"Şiir",yks:false,s:"İkinci Yeni anlayışına yakın şiirler. Mitoloji ve doğa imgelerini yoğun biçimde kullanır.",c:[]},
+{a:"Sait Faik Abasıyanık",w:"Şimdi Sevişme Vakti",t:"Hikâye",yks:false,s:"Deniz, balık ve İstanbul temalı hikâyeler.",c:[]},
+{a:"Ahmet Kutsi Tecer",w:"Köşebaşı",t:"Tiyatro",yks:false,s:"Halk tiyatrosu geleneğini canlandıran eser.",c:[]},
+],
+};
+
+const typeColor={"Roman":"#3ecfb2","Tiyatro":"#a78bfa","Mesnevi":"#f0c060","Divan":"#60a0f0","Şiir":"#ff6b8a","Hikâye":"#34d399","Nesir":"#94a3b8","Hiciv":"#f87171","Gezi":"#38bdf8","Deneme":"#c084fc","Risale":"#94a3b8","Bibliyografya":"#6ee7b7","Halk Şiiri":"#fbbf24","Destan":"#fb923c","Siyasetname":"#a3e635","Kaside":"#818cf8","Nasihatname":"#86efac","Coğrafya":"#7dd3fc","Edebiyat Teorisi":"#e879f9","Mektup":"#fdba74","Makale":"#cbd5e1","Sözlük":"#d4d4d8","Eleştiri":"#fca5a5","Antoloji":"#6ee7b7","Atasözleri":"#fde68a","Coğrafya":"#7dd3fc"};
+
+// ========================= STATE =========================
+let cardPeriod = PERIODS[0];
+let cardPeriodIdx = 0;
+let cardIdx = 0;
+let isFlipped = false;
+let testPeriod = PERIODS[0];
+let questionCount = 10;
+let questions=[], answers={}, correctCount=0;
+let wrongQuestions=[], allWrongItems={};
+let isEksikMode = false;
+let isDragging=false, startX=0, startY=0, currentX=0;
+
+// SR storage: { "Period|WorkTitle": "easy"|"medium"|"hard" }
+let srData = JSON.parse(localStorage.getItem('yks_sr') || '{}');
+// Notes storage: { "Period|WorkTitle": "note text" }
+let notesData = JSON.parse(localStorage.getItem('yks_notes') || '{}');
+// Wrong count tracker
+let wrongCount = JSON.parse(localStorage.getItem('yks_wrong') || '{}');
+
+function saveStorage() {
+  localStorage.setItem('yks_sr', JSON.stringify(srData));
+  localStorage.setItem('yks_notes', JSON.stringify(notesData));
+  localStorage.setItem('yks_wrong', JSON.stringify(wrongCount));
+}
+
+function srKey(period, work) { return period + '|' + work; }
+
+// ========================= INIT =========================
+function init() {
+  buildPeriodStrips();
+  setTheme(0);
+  renderCard();
+  setupSwipe();
+  updateSRBadge();
+  updateHardCardBox();
+  setTimeout(() => document.getElementById('splash').classList.add('hide'), 2600);
+}
+
+function setTheme(idx) {
+  document.body.className = 'theme-' + THEMES[idx];
+}
+
+function buildPeriodStrips() {
+  ['cardPeriods','testPeriods'].forEach((id, si) => {
+    const el = document.getElementById(id);
+    PERIODS.forEach((p, i) => {
+      const pill = document.createElement('div');
+      pill.className = 'pill' + (i===0?' active':'');
+      pill.textContent = p;
+      pill.onclick = () => si===0 ? setCardPeriod(p, pill, i) : setTestPeriod(p, pill, i);
+      el.appendChild(pill);
+    });
+  });
+}
+
+function setCardPeriod(p, pill, idx) {
+  cardPeriod = p; cardPeriodIdx = idx; cardIdx = 0; isFlipped = false;
+  document.querySelectorAll('#cardPeriods .pill').forEach(x=>x.classList.remove('active'));
+  pill.classList.add('active');
+  setTheme(idx);
+  renderCard(true);
+  updateSRQueue();
+}
+function setTestPeriod(p, pill, idx) {
+  testPeriod = p;
+  document.querySelectorAll('#testPeriods .pill').forEach(x=>x.classList.remove('active'));
+  pill.classList.add('active');
+  setTheme(idx);
+  updateHardCardBox();
+}
+
+// ========================= SR QUEUE =========================
+function updateSRQueue() {
+  const items = data[cardPeriod];
+  let e=0, m=0, h=0;
+  items.forEach(item => {
+    const k = srKey(cardPeriod, item.w);
+    const d = srData[k];
+    if (d === 'easy') e++;
+    else if (d === 'medium') m++;
+    else if (d === 'hard') h++;
+  });
+  document.getElementById('srEasy').textContent = e + ' Kolay';
+  document.getElementById('srMed').textContent = m + ' Orta';
+  document.getElementById('srHard').textContent = h + ' Zor';
+}
+
+function updateSRBadge() {
+  const total = Object.keys(srData).length;
+  const hard = Object.values(srData).filter(v=>v==='hard').length;
+  document.getElementById('srBadge').textContent = `SR: ${total} kart · ${hard} zor`;
+}
+
+function updateHardCardBox() {
+  const items = data[testPeriod] || [];
+  const hard = items.filter(item => srData[srKey(testPeriod, item.w)] === 'hard');
+  const box = document.getElementById('hardCardBox');
+  if (hard.length >= 3) {
+    box.style.display = 'block';
+    document.getElementById('hardCardInfo').textContent = `${testPeriod} döneminde ${hard.length} adet "Zor" olarak işaretlediğin kart var.`;
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+// ========================= SR ORDERED QUEUE =========================
+function getSROrderedItems() {
+  const items = [...data[cardPeriod]];
+  // Hard first, then medium, then easy/unseen
+  const order = {hard:0, medium:1, easy:2, undefined:1};
+  return items.sort((a,b) => {
+    const da = order[srData[srKey(cardPeriod, a.w)]];
+    const db = order[srData[srKey(cardPeriod, b.w)]];
+    return da - db;
+  });
+}
+
+// ========================= CARD RENDER =========================
+let orderedItems = [];
+
+function renderCard(animate) {
+  orderedItems = getSROrderedItems();
+  const item = orderedItems[cardIdx];
+  if (!item) return;
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+
+  if (animate) {
+    const inner = document.getElementById('cardInner');
+    inner.style.transition = 'opacity 0.15s';
+    inner.style.opacity = '0';
+    setTimeout(() => {
+      fillFront(item); fillBack(item);
+      inner.style.opacity = '1';
+      updateSRQueue();
+    }, 150);
+  } else {
+    fillFront(item); fillBack(item);
+    updateSRQueue();
+  }
+  document.getElementById('cardCounter').innerHTML =
+    `<strong>${cardIdx+1}</strong> / ${orderedItems.length} · ${cardPeriod}`;
+}
+
+function fillFront(item) {
+  const color = typeColor[item.t] || '#f0c060';
+  const k = srKey(cardPeriod, item.w);
+  const diff = srData[k];
+  const diffHtml = diff ? `<span style="font-size:0.62rem;padding:2px 7px;border-radius:10px;font-weight:700;background:${diff==='easy'?'rgba(34,197,94,0.15)':diff==='medium'?'rgba(240,192,96,0.15)':'rgba(239,68,68,0.15)'};color:${diff==='easy'?'#22c55e':diff==='medium'?'#f0c060':'#ef4444'};">${diff==='easy'?'✓ Kolay':diff==='medium'?'~ Orta':'✗ Zor'}</span>` : '';
+  document.getElementById('cardFront').innerHTML = `
+    ${item.yks ? '<div class="yks-flag">★ YKS\'de Çıkar</div>' : ''}
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+      <div class="card-badge" style="background:${color}18;color:${color};border:1px solid ${color}35;margin-bottom:0">${item.t}</div>
+      ${diffHtml}
+    </div>
+    <div class="card-author">${item.a}</div>
+    <div class="card-work">${item.w}</div>
+    <div class="card-divider"></div>
+    <div class="card-label">Özet</div>
+    <div class="card-summary-text">${item.s}</div>
+    ${item.c.length ? `<div class="card-label">Karakterler</div><div class="char-wrap">${item.c.map(c=>`<span class="char-tag">${c}</span>`).join('')}</div>` : ''}
+    <div class="flip-hint">Çevir ↺</div>`;
+}
+
+function fillBack(item) {
+  const color = typeColor[item.t] || '#f0c060';
+  const k = srKey(cardPeriod, item.w);
+  const savedNote = notesData[k] || '';
+  const curDiff = srData[k] || '';
+  document.getElementById('cardBack').innerHTML = `
+    <div class="back-section">
+      <div class="back-title">${item.w}</div>
+      <div class="back-author">${item.a} · ${cardPeriod}</div>
+      <div class="info-row">
+        <div class="info-icon" style="background:${color}18">📖</div>
+        <div><div class="info-label">Tür</div><div class="info-val">${item.t}</div></div>
+      </div>
+      ${item.c.length ? `
+      <div class="info-row" style="align-items:flex-start">
+        <div class="info-icon" style="background:rgba(167,139,250,0.12)">👥</div>
+        <div><div class="info-label">Karakterler</div><div class="char-grid">${item.c.map(c=>`<span class="char-chip">${c}</span>`).join('')}</div></div>
+      </div>` : ''}
+      ${item.yks ? `<div style="margin-top:8px"><div class="yks-flag" style="font-size:0.68rem">★ YKS\'de Sık Çıkar</div></div>` : ''}
+    </div>
+    <div class="sr-section">
+      <div class="sr-label">Bu kartı nasıl buldun?</div>
+      <div class="sr-btns">
+        <button class="sr-btn easy ${curDiff==='easy'?'sel':''}" onclick="setSR('${k}','easy',this)">✓ Kolay</button>
+        <button class="sr-btn medium ${curDiff==='medium'?'sel':''}" onclick="setSR('${k}','medium',this)">~ Orta</button>
+        <button class="sr-btn hard ${curDiff==='hard'?'sel':''}" onclick="setSR('${k}','hard',this)">✗ Zor</button>
+      </div>
+    </div>
+    <div class="note-section">
+      <div class="card-label">📝 Notum / Akrostişim</div>
+      <textarea class="note-area" id="noteArea-${k.replace(/[^a-z0-9]/gi,'_')}" placeholder="Akroniminizi veya notunuzu buraya yazın...">${savedNote}</textarea>
+
+```
+  <button class="note-save" onclick="saveNote('${k}')">Kaydet</button>
+  <div class="note-saved-badge" id="noteSaved-${k.replace(/[^a-z0-9]/gi,'_')}">✓ Kaydedildi</div>
+</div>`;
+```
+
+}
+
+function setSR(key, level, btn) {
+srData[key] = level;
+saveStorage();
+updateSRBadge();
+updateSRQueue();
+updateHardCardBox();
+// Update button styles
+btn.closest(’.sr-btns’).querySelectorAll(’.sr-btn’).forEach(b => b.classList.remove(‘sel’));
+btn.classList.add(‘sel’);
+// Refresh front face difficulty badge
+const item = orderedItems[cardIdx];
+if (item) fillFront(item);
+}
+
+function saveNote(key) {
+const safeKey = key.replace(/[^a-z0-9]/gi,’_’);
+const ta = document.getElementById(‘noteArea-’ + safeKey);
+if (!ta) return;
+notesData[key] = ta.value;
+saveStorage();
+const badge = document.getElementById(‘noteSaved-’ + safeKey);
+if (badge) { badge.style.display = ‘block’; setTimeout(() => badge.style.display=‘none’, 1500); }
+}
+
+// ========================= FLIP =========================
+function flipCard() {
+isFlipped = !isFlipped;
+document.getElementById(‘cardInner’).classList.toggle(‘flipped’, isFlipped);
+}
+
+// ========================= SWIPE =========================
+function swipeCard(dir) {
+const newIdx = cardIdx + dir;
+if (newIdx < 0 || newIdx >= orderedItems.length) return;
+const inner = document.getElementById(‘cardInner’);
+const tx = dir > 0 ? -100 : 100;
+inner.style.transition = ‘transform 0.22s ease, opacity 0.18s’;
+inner.style.transform = `translateX(${tx}px)`;
+inner.style.opacity = ‘0’;
+setTimeout(() => {
+cardIdx = newIdx; isFlipped = false;
+inner.style.transition = ‘none’;
+inner.style.transform = `translateX(${-tx}px)`;
+inner.style.opacity = ‘0’;
+inner.classList.remove(‘flipped’);
+fillFront(orderedItems[cardIdx]); fillBack(orderedItems[cardIdx]);
+document.getElementById(‘cardCounter’).innerHTML = `<strong>${cardIdx+1}</strong> / ${orderedItems.length} · ${cardPeriod}`;
+updateSRQueue();
+requestAnimationFrame(() => {
+inner.style.transition = ‘transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.2s’;
+inner.style.transform = ‘none’;
+inner.style.opacity = ‘1’;
+});
+}, 200);
+}
+
+function setupSwipe() {
+const wrap = document.getElementById(‘cardFlipWrap’);
+const stampPrev = document.getElementById(‘stampPrev’);
+const stampNext = document.getElementById(‘stampNext’);
+const glow = document.getElementById(‘edgeGlow’);
+
+function onStart(e) {
+if (isFlipped) return;
+const t = e.touches ? e.touches[0] : e;
+startX = t.clientX; startY = t.clientY;
+isDragging = true; currentX = 0;
+document.getElementById(‘cardInner’).style.transition = ‘none’;
+}
+function onMove(e) {
+if (!isDragging) return;
+const t = e.touches ? e.touches[0] : e;
+const dx = t.clientX - startX, dy = t.clientY - startY;
+if (Math.abs(dy) > Math.abs(dx) + 12) { isDragging = false; return; }
+if (e.cancelable) e.preventDefault();
+currentX = dx;
+const rot = dx * 0.05;
+document.getElementById(‘cardInner’).style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+const ratio = Math.min(Math.abs(dx) / 80, 1);
+if (dx < -15) {
+stampNext.style.opacity = ratio;
+stampPrev.style.opacity = 0;
+glow.style.background = `linear-gradient(to left, rgba(62,207,178,${ratio*0.18}), transparent 60%)`;
+} else if (dx > 15) {
+stampPrev.style.opacity = ratio;
+stampNext.style.opacity = 0;
+glow.style.background = `linear-gradient(to right, rgba(167,139,250,${ratio*0.18}), transparent 60%)`;
+} else {
+stampNext.style.opacity = 0; stampPrev.style.opacity = 0;
+glow.style.background = ‘none’;
+}
+}
+function onEnd() {
+if (!isDragging) return;
+isDragging = false;
+stampNext.style.opacity = 0; stampPrev.style.opacity = 0;
+glow.style.background = ‘none’;
+if (currentX < -55) swipeCard(1);
+else if (currentX > 55) swipeCard(-1);
+else {
+const inner = document.getElementById(‘cardInner’);
+inner.style.transition = ‘transform 0.35s cubic-bezier(0.34,1.56,0.64,1)’;
+inner.style.transform = ‘none’;
+}
+}
+
+// Double-tap to flip
+let lastTap = 0;
+wrap.addEventListener(‘touchend’, e => {
+const now = Date.now();
+if (now - lastTap < 280) { flipCard(); e.preventDefault(); }
+lastTap = now;
+});
+
+wrap.addEventListener(‘touchstart’, onStart, {passive:true});
+wrap.addEventListener(‘touchmove’, onMove, {passive:false});
+wrap.addEventListener(‘touchend’, onEnd);
+wrap.addEventListener(‘mousedown’, onStart);
+document.addEventListener(‘mousemove’, onMove);
+document.addEventListener(‘mouseup’, onEnd);
+}
+
+// ========================= PAGES =========================
+function showPage(p) {
+document.querySelectorAll(’.page’).forEach(x=>x.classList.remove(‘active’));
+document.querySelectorAll(’.nav-btn’).forEach(x=>x.classList.remove(‘active’));
+document.getElementById(‘page-’+p).classList.add(‘active’);
+document.querySelectorAll(’.nav-btn’)[p===‘cards’?0:1].classList.add(‘active’);
+}
+
+// ========================= TEST =========================
+function shuffle(arr) {
+const a=[…arr];
+for(let i=a.length-1;i>0;i–){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+return a;
+}
+
+function generateQs(items, count) {
+const pool=[];
+items.forEach(item => {
+const oA=[…new Set(items.filter(x=>x.a!==item.a).map(x=>x.a))];
+if(oA.length>=3) pool.push({q:`"${item.w}" adlı eser hangi yazara aittir?`,ans:item.a,opts:shuffle([item.a,…shuffle(oA).slice(0,3)]),src:item});
+const oW=items.filter(x=>x.a!==item.a).map(x=>x.w);
+if(oW.length>=3) pool.push({q:`${item.a}'nın eseri hangisidir?`,ans:item.w,opts:shuffle([item.w,…shuffle(oW).slice(0,3)]),src:item});
+const oT=[…new Set(items.map(x=>x.t))].filter(t=>t!==item.t);
+if(oT.length>=3) pool.push({q:`"${item.w}" hangi türde yazılmıştır?`,ans:item.t,opts:shuffle([item.t,…shuffle(oT).slice(0,3)]),src:item});
+if(item.c.length>0){const aC=items.flatMap(x=>x.c).filter(c=>!item.c.includes(c));if(aC.length>=3) pool.push({q:`"${item.w}" adlı eserde hangi karakter yer alır?`,ans:item.c[0],opts:shuffle([item.c[0],…shuffle(aC).slice(0,3)]),src:item});}
+});
+return shuffle(pool).slice(0,count);
+}
+
+function setCount(n, btn) {
+questionCount=n;
+document.querySelectorAll(’.ts-btn’).forEach(b=>b.classList.remove(‘active’));
+btn.classList.add(‘active’);
+}
+
+function startTest(qOverride) {
+const items = isEksikMode ? null : data[testPeriod];
+questions = qOverride || generateQs(items, questionCount);
+if (!questions.length) { alert(‘Yeterli soru oluşturulamadı.’); return; }
+answers={}; correctCount=0;
+document.getElementById(‘testSetup’).classList.add(‘hidden’);
+document.getElementById(‘resultCard’).classList.remove(‘show’);
+document.getElementById(‘resultCard’).classList.add(‘hidden’);
+document.getElementById(‘questionsArea’).classList.remove(‘hidden’);
+document.getElementById(‘testHdr’).classList.add(‘show’);
+renderQuestions();
+}
+
+function startHardTest() {
+const items = data[testPeriod].filter(item => srData[srKey(testPeriod, item.w)] === ‘hard’);
+isEksikMode = false;
+const qs = generateQs(items, Math.min(items.length * 4, 20));
+startTest(qs);
+}
+
+function startEksikTest() {
+if (!wrongQuestions.length) return;
+isEksikMode = true;
+setTheme(PERIODS.indexOf(testPeriod));
+document.body.classList.add(‘theme-eksik’);
+document.getElementById(‘resultCard’).classList.remove(‘show’);
+document.getElementById(‘resultCard’).classList.add(‘hidden’);
+document.getElementById(‘questionsArea’).classList.remove(‘hidden’);
+startTest(shuffle(wrongQuestions).slice(0, Math.min(wrongQuestions.length, 15)));
+}
+
+function renderQuestions() {
+const c = document.getElementById(‘questionsArea’);
+c.innerHTML = ‘’;
+updateProg();
+const L=[‘A’,‘B’,‘C’,‘D’];
+questions.forEach((q, qi) => {
+const card = document.createElement(‘div’);
+card.className = ‘q-card’;
+card.style.animationDelay = qi * 0.04 + ‘s’;
+card.innerHTML = ` <div class="q-num">Soru ${qi+1} ${isEksikMode?'<span style="color:var(--rose)">· Eksik Giderme</span>':''}</div> <div class="q-text">${q.q}</div> <div class="opts">${q.opts.map((opt,oi)=>`
+<div class=“opt” id=“opt-${qi}-${oi}” onclick=“pick(${qi},’${opt.replace(/’/g,”\’”)}’,this)”>
+<div class="opt-l">${L[oi]}</div>
+<span class="opt-txt">${opt}</span>
+</div>`).join('')}</div>`;
+c.appendChild(card);
+});
+}
+
+function pick(qi, sel, el) {
+if (answers[qi] !== undefined) return;
+answers[qi] = sel;
+const ans = questions[qi].ans;
+const ok = sel === ans;
+if (ok) correctCount++;
+else {
+// Track wrong for report
+const src = questions[qi].src;
+const wk = src ? (src.a + ‘|’ + src.w) : sel;
+wrongCount[wk] = (wrongCount[wk]||0) + 1;
+saveStorage();
+}
+el.closest(’.opts’).querySelectorAll(’.opt’).forEach(o => {
+o.classList.add(‘disabled’);
+const txt = o.querySelector(’.opt-txt’).textContent;
+if (txt === ans) o.classList.add(ok ? ‘correct’ : ‘reveal-correct’);
+});
+if (!ok) el.classList.add(‘wrong’);
+updateProg();
+if (Object.keys(answers).length === questions.length) setTimeout(showResult, 1000);
+}
+
+function updateProg() {
+const done = Object.keys(answers).length;
+const pct = questions.length ? (done/questions.length)*100 : 0;
+document.getElementById(‘progBar’).style.width = pct+’%’;
+document.getElementById(‘progTxt’).textContent = `${done}/${questions.length}`;
+document.getElementById(‘liveScore’).textContent = `✓ ${correctCount}`;
+}
+
+function showResult() {
+document.getElementById(‘questionsArea’).classList.add(‘hidden’);
+document.getElementById(‘testHdr’).classList.remove(‘show’);
+const pct = Math.round((correctCount/questions.length)*100);
+const rc = document.getElementById(‘resultCard’);
+rc.classList.remove(‘hidden’); rc.classList.add(‘show’);
+
+const rp = document.getElementById(‘resPct’);
+rp.textContent = pct+’%’;
+rp.className = ’result-pct ’+(pct>=70?‘great’:pct>=50?‘mid’:‘low’);
+document.getElementById(‘resSub’).textContent = `${correctCount} / ${questions.length} doğru`;
+document.getElementById(‘resStars’).textContent = pct>=90?‘⭐⭐⭐⭐⭐’:pct>=70?‘⭐⭐⭐⭐’:pct>=50?‘⭐⭐⭐’:pct>=30?‘⭐⭐’:‘⭐’;
+document.getElementById(‘resMsg’).textContent = pct>=90?‘🏆 Mükemmel! Edebiyat sana kolay gelecek.’:pct>=70?‘👏 Çok iyi! Birkaç eksik var.’:pct>=50?‘📚 Eksik giderme testini dene!’:‘💡 Önce kartlara bak, sonra teste dön.’;
+
+wrongQuestions = questions.filter((q,qi) => answers[qi] !== q.ans);
+const wr = document.getElementById(‘wrongReview’);
+const wl = document.getElementById(‘wrongList’);
+if (wrongQuestions.length > 0) {
+wr.classList.remove(‘hidden’);
+wl.innerHTML = wrongQuestions.slice(0,5).map(q=>` <div class="wrong-review"> <div class="wr-q">${q.q}</div> <div class="wr-your">✗ Verilen: ${answers[questions.indexOf(q)]}</div> <div class="wr-correct">✓ Doğrusu: ${q.ans}</div> </div>`).join(’’) + (wrongQuestions.length>5?`<div style="font-size:0.75rem;color:var(--muted);padding:6px 0">...ve ${wrongQuestions.length-5} yanlış daha</div>`:’’);
+document.getElementById(‘eksikBtn’).classList.remove(‘hidden’);
+document.getElementById(‘reportBtn’).classList.remove(‘hidden’);
+} else {
+wr.classList.add(‘hidden’);
+document.getElementById(‘eksikBtn’).classList.add(‘hidden’);
+document.getElementById(‘reportBtn’).classList.add(‘hidden’);
+}
+}
+
+function resetTest() {
+isEksikMode = false; wrongQuestions = [];
+document.body.classList.remove(‘theme-eksik’);
+document.getElementById(‘resultCard’).classList.remove(‘show’);
+document.getElementById(‘resultCard’).classList.add(‘hidden’);
+document.getElementById(‘questionsArea’).classList.add(‘hidden’);
+document.getElementById(‘testHdr’).classList.remove(‘show’);
+document.getElementById(‘testSetup’).classList.remove(‘hidden’);
+document.getElementById(‘progBar’).style.width=‘0’;
+document.getElementById(‘progTxt’).textContent=‘0/0’;
+document.getElementById(‘liveScore’).textContent=‘✓ 0’;
+updateHardCardBox();
+}
+
+// ========================= REPORT =========================
+function showReport() {
+// Build sorted wrong list
+const sorted = Object.entries(wrongCount)
+.sort((a,b)=>b[1]-a[1])
+.slice(0,20);
+
+const body = document.getElementById(‘reportBody’);
+if (sorted.length === 0) {
+body.innerHTML = ‘<div style="text-align:center;padding:30px;color:var(--muted)">Henüz yanlış kayıt yok!</div>’;
+} else {
+body.innerHTML = sorted.map(([key,cnt], i) => {
+const [author, work] = key.split(’|’);
+return ` <div class="report-item"> <div class="report-num">${i+1}</div> <div class="report-info"> <div class="report-work">${work||key}</div> <div class="report-author">${author||''}</div> <div class="report-err">✗ ${cnt} kez yanlış</div> </div> </div>`;
+}).join(’’);
+}
+document.getElementById(‘reportModal’).classList.add(‘open’);
+}
+
+function closeReport(e) {
+if (!e || e.target === document.getElementById(‘reportModal’))
+document.getElementById(‘reportModal’).classList.remove(‘open’);
+}
+
+function copyReport() {
+const sorted = Object.entries(wrongCount).sort((a,b)=>b[1]-a[1]).slice(0,20);
+const txt = ‘📋 YKS EDEBİYAT — ZAYIF NOKTALAR\n’ + ‘─’.repeat(35) + ‘\n’ +
+sorted.map(([key,cnt],i)=>{
+const [a,w]=key.split(’|’);
+return `${i+1}. ${w||key}${a?' ('+a+')':''} — ${cnt}x yanlış`;
+}).join(’\n’) + ‘\n’ + ‘─’.repeat(35) + ‘\n📅 ’ + new Date().toLocaleDateString(‘tr-TR’);
+navigator.clipboard.writeText(txt).then(()=>{
+const btn = document.querySelector(’.copy-btn’);
+btn.textContent = ‘✓ Kopyalandı!’;
+setTimeout(()=>btn.textContent=‘📋 Listeyi Kopyala’, 2000);
+});
+}
+
+init();
+</script>
+
+</body>
+</html>
